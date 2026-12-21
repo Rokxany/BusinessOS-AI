@@ -1,0 +1,333 @@
+.productCard {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --purple: #6f28e8;
+  --ink: #17142c;
+  --ink-soft: #4e4860;
+  --muted: #655e78;
+  --border: #e4def0;
+
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgba(34, 24, 68, 0.06);
+  transition:
+    transform 220ms var(--ease),
+    box-shadow 220ms var(--ease),
+    border-color 220ms var(--ease);
+}
+
+.productCard:hover {
+  transform: translateY(-4px);
+  border-color: #d4c4f4;
+  box-shadow: 0 12px 28px rgba(34, 24, 68, 0.11);
+}
+
+.productCard button:focus-visible {
+  outline: 2.5px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+.productBadge,
+.saleBadge {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  left: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  color: white;
+  background: #6c28df;
+  font-size: 11px;
+  font-weight: 740;
+  box-shadow: 0 4px 10px rgba(108, 40, 223, 0.24);
+}
+
+.saleBadge {
+  background: #eb1f4b;
+  box-shadow: 0 4px 10px rgba(235, 31, 75, 0.24);
+}
+
+.productHeart {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #ece7f4;
+  border-radius: 50%;
+  color: #362e49;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 12px rgba(28, 18, 56, 0.12);
+  cursor: pointer;
+  transition: transform 180ms var(--ease), color 180ms ease, background 180ms ease;
+}
+
+.productHeart:hover {
+  transform: scale(1.1);
+  color: #f12252;
+}
+
+.heartIcon {
+  width: 17px;
+  height: 17px;
+}
+
+.heartSaved {
+  color: #f12252 !important;
+  border-color: #ffd0dc !important;
+  background: #fff1f5 !important;
+  animation: popScale 280ms var(--ease);
+}
+
+.productArtwork {
+  position: relative;
+  height: 148px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(150deg, #fafaff 0%, #f2eef9 100%);
+}
+
+.productArtwork::after {
+  position: absolute;
+  bottom: 10px;
+  left: 15%;
+  width: 70%;
+  height: 10px;
+  content: "";
+  border-radius: 50%;
+  background: rgba(31, 24, 58, 0.12);
+  filter: blur(6px);
+}
+
+.generatedProduct {
+  z-index: 2;
+  object-fit: contain;
+  padding: 12px 16px;
+  filter: drop-shadow(0 8px 10px rgba(38, 33, 64, 0.16));
+  transition: transform 280ms var(--ease);
+}
+
+.productCard:hover .generatedProduct {
+  transform: scale(1.07);
+}
+
+.productInfo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.productInfo h3 {
+  display: -webkit-box;
+  min-height: 39px;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink);
+  font-size: 14.5px;
+  font-weight: 720;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.productStore {
+  overflow: hidden;
+  margin: 5px 0 9px;
+  color: var(--muted);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.productStore b {
+  margin-left: 3px;
+  color: var(--purple);
+  font-size: 11px;
+}
+
+.ratingLine {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ratingValue {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink-soft);
+}
+
+.ratingValue b {
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.starGlyph {
+  color: #f59e0b;
+  font-size: 13px;
+}
+
+.reviewCount {
+  color: var(--muted);
+}
+
+.stockBadge {
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: #157530;
+  background: #dff8e4;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 720;
+}
+
+.priceLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 12px 0 14px;
+}
+
+.priceLine strong {
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.priceLine del {
+  color: #7c758d;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.productActions {
+  display: grid;
+  margin-top: auto;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.qtyStepper {
+  display: flex;
+  height: 38px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  border: 1px solid #dfd8ed;
+  border-radius: 999px;
+  background: #faf9fd;
+}
+
+.qtyStepper button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.qtyStepper button:hover:not(:disabled) {
+  background: #eae2fa;
+  color: var(--purple);
+}
+
+.qtyStepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.qtyStepper span {
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.addCartBtn {
+  display: flex;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  color: white;
+  background: linear-gradient(90deg, #7c2ce9, #6120d7);
+  font-size: 12.5px;
+  font-weight: 720;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(105, 34, 218, 0.22);
+  transition:
+    transform 160ms var(--ease),
+    box-shadow 160ms var(--ease),
+    background 180ms ease;
+}
+
+.addCartBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 18px rgba(105, 34, 218, 0.3);
+}
+
+.addCartBtn:active {
+  transform: scale(0.97);
+}
+
+.actionIcon {
+  width: 15px;
+  height: 15px;
+}
+
+.addedBtn {
+  background: linear-gradient(90deg, #16a34a, #15803d) !important;
+  box-shadow: 0 6px 14px rgba(22, 163, 74, 0.28) !important;
+}
+
+@keyframes popScale {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  .productCard {
+    min-width: 256px;
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .productCard,
+  .productCard * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

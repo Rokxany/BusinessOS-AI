@@ -1,0 +1,442 @@
+.topbar {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --purple: #6f28e8;
+  --ink: #17142c;
+  --border: #e4def0;
+
+  position: sticky;
+  z-index: 25;
+  top: 0;
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 28px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+}
+
+.topbar button:focus-visible,
+.topbar a:focus-visible,
+.topbar input:focus-visible {
+  outline: 2.5px solid #7c3aed;
+  outline-offset: 2px;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+
+.mobileBrand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.menuGlyph {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.locationWrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.locationButton {
+  display: flex;
+  height: 46px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 15px;
+  border: 1px solid #e3daf8;
+  border-radius: 13px;
+  color: #261f3d;
+  background: #f4effe;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: background 180ms var(--ease), border-color 180ms var(--ease);
+}
+
+.locationButton:hover {
+  background: #ece3fd;
+  border-color: #cfc0f5;
+}
+
+.locationButton .icon {
+  color: var(--purple);
+}
+
+.locationLabel {
+  color: #5b5270;
+  font-weight: 500;
+}
+
+.locationButton small {
+  color: #6f6587;
+  font-size: 14px;
+}
+
+.locationDropdown {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 240px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: white;
+  box-shadow: 0 12px 28px rgba(34, 24, 68, 0.11);
+  animation: popIn 160ms var(--ease);
+}
+
+.locationDropdown button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+
+.locationDropdown button:hover {
+  background: #f4efff;
+}
+
+.locationDropdown .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--purple);
+}
+
+.locationDropdown button span {
+  flex: 1;
+}
+
+.activeLocation {
+  background: #f2ebff !important;
+  color: #581cc7 !important;
+  font-weight: 700 !important;
+}
+
+.searchBar {
+  display: flex;
+  height: 46px;
+  min-width: 200px;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding-left: 15px;
+  border: 1.5px solid #d9cff1;
+  border-radius: 14px;
+  background: #faf9fe;
+  transition:
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    background 180ms var(--ease);
+}
+
+.searchBar:focus-within {
+  border-color: var(--purple);
+  background: white;
+  box-shadow: 0 0 0 4px rgba(111, 40, 232, 0.12);
+}
+
+.searchBar > .icon {
+  width: 19px;
+  height: 19px;
+  color: var(--purple);
+}
+
+.searchBar input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  color: #211b36;
+  background: transparent;
+  font-size: 14px;
+}
+
+.searchBar input::placeholder {
+  color: #6b647d;
+}
+
+.clearSearchButton {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  color: #6b637f;
+  background: transparent;
+  cursor: pointer;
+}
+
+.clearSearchButton:hover {
+  color: var(--ink);
+  background: #eee9f8;
+}
+
+.clearSearchButton .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.searchSubmitButton {
+  display: grid;
+  width: 52px;
+  height: 38px;
+  margin-right: 4px;
+  place-items: center;
+  border: 0;
+  border-radius: 11px;
+  color: white;
+  background: linear-gradient(100deg, #7d31ec, #5920d2);
+  box-shadow: 0 6px 14px rgba(103, 35, 213, 0.24);
+  cursor: pointer;
+  transition: transform 160ms var(--ease), box-shadow 160ms var(--ease);
+}
+
+.searchSubmitButton:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(103, 35, 213, 0.32);
+}
+
+.topActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.topActions a,
+.topActions > button {
+  position: relative;
+  display: inline-flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 11px;
+  color: #252037;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.topActions a:hover,
+.topActions > button:hover {
+  color: var(--purple);
+  background: #f3effc;
+}
+
+.cartAction > b {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 999px;
+  color: white;
+  background: #f12252;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.badgePulse {
+  animation: popScale 320ms var(--ease);
+}
+
+.iconActionButton {
+  width: 40px;
+  justify-content: center;
+  padding: 0 !important;
+}
+
+.iconActionButton > i {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  background: #ff244f;
+}
+
+.actionDivider {
+  width: 1px;
+  height: 28px;
+  background: #e1dbe9;
+}
+
+.userButton {
+  padding-right: 10px !important;
+}
+
+.userAvatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(145deg, #8739ef, #5b20cd);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.userButton small {
+  color: #6b647d;
+  font-size: 13px;
+}
+
+.mobileCartButton {
+  position: relative;
+  display: none;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e3daf8;
+  border-radius: 12px;
+  color: var(--ink);
+  background: #f4effe;
+  cursor: pointer;
+}
+
+.mobileCartButton b {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  place-items: center;
+  border: 2px solid white;
+  border-radius: 999px;
+  color: white;
+  background: #f12252;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popScale {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.24);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (max-width: 1260px) {
+  .topbar {
+    padding: 12px 22px;
+  }
+
+  .topActions a span,
+  .cartAction span,
+  .userButton b {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .topbar {
+    min-height: 68px;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .mobileBrand {
+    display: inline-flex;
+  }
+
+  .locationWrap {
+    margin-left: auto;
+  }
+
+  .locationLabel {
+    display: none;
+  }
+
+  .topActions {
+    display: none;
+  }
+
+  .mobileCartButton {
+    display: inline-flex;
+  }
+
+  .searchBar {
+    order: 4;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .locationButton {
+    height: 42px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar *,
+  .topbar *::before,
+  .topbar *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
