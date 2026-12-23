@@ -1,0 +1,38 @@
+BEGIN;
+SET search_path TO businessos,public;
+DO $$
+DECLARE b uuid; br uuid; i uuid; owner_id uuid; supplier_user uuid; sup uuid; po uuid; inv uuid; buyer uuid; cashier uuid; o uuid; s uuid; q int; balance numeric; st text;
+BEGIN
+ INSERT INTO brands(name,status,marketplace_enabled,procurement_enabled) VALUES('Demo retailer','approved',true,true) RETURNING id INTO b;
+ INSERT INTO branches(brand_id,name) VALUES(b,'Main') RETURNING id INTO br;
+ INSERT INTO users(brand_id,name,email,password_hash,role) VALUES(b,'Owner','owner@example.invalid','DEMO','business_owner') RETURNING id INTO owner_id;
+ INSERT INTO users(name,email,password_hash,role) VALUES('Supplier','supplier@example.invalid','DEMO','supplier') RETURNING id INTO supplier_user;
+ INSERT INTO suppliers(name) VALUES('Demo supplier') RETURNING id INTO sup;
+ INSERT INTO brand_suppliers VALUES(b,sup,true);
+ INSERT INTO supplier_users VALUES(supplier_user,sup);
+ INSERT INTO items(brand_id,sku,name,cost_price,base_price,marketplace_visible) VALUES(b,'DEMO-001','Product',10,15,true) RETURNING id INTO i;
+ INSERT INTO purchase_orders(brand_id,branch_id,supplier_id,requested_by) VALUES(b,br,sup,owner_id) RETURNING id INTO po;
+ INSERT INTO purchase_order_items(brand_id,purchase_order_id,item_id,qty,unit_cost) VALUES(b,po,i,100,10);
+ PERFORM update_purchase_status(po,owner_id,'requested');
+ FOREACH st IN ARRAY ARRAY['accepted','processing','dispatched','delivered'] LOOP PERFORM update_purchase_status(po,supplier_user,st); END LOOP;
+ PERFORM receive_purchase(po,owner_id);
+ INSERT INTO supplier_invoices(purchase_order_id,invoice_no,amount) VALUES(po,'INV-001',1000) RETURNING id INTO inv;
+ INSERT INTO supplier_payments(invoice_id,amount) VALUES(inv,600);
+ SELECT outstanding INTO balance FROM supplier_balances WHERE invoice_id=inv;
+ IF balance<>400 THEN RAISE EXCEPTION 'Wrong balance'; END IF;
+ INSERT INTO users(name,email,password_hash,role) VALUES('Customer','customer@example.invalid','DEMO','customer') RETURNING id INTO buyer;
+ INSERT INTO users(brand_id,branch_id,name,email,password_hash,role) VALUES(b,br,'Cashier','cashier@example.invalid','DEMO','cashier') RETURNING id INTO cashier;
+ INSERT INTO orders(brand_id,branch_id,buyer_id,fulfillment,payment_method) VALUES(b,br,buyer,'pickup','COD') RETURNING id INTO o;
+ INSERT INTO order_items(brand_id,order_id,item_id,qty,unit_price) VALUES(b,o,i,20,15);
+ UPDATE orders SET status='confirmed' WHERE id=o;
+ INSERT INTO sales(brand_id,branch_id,cashier_id,payment_method,amount_received) VALUES(b,br,cashier,'cash',150) RETURNING id INTO s;
+ INSERT INTO sale_items(brand_id,sale_id,item_id,qty,unit_price) VALUES(b,s,i,10,15);
+ UPDATE sales SET status='completed' WHERE id=s;
+ SELECT quantity INTO q FROM branch_stock WHERE branch_id=br AND item_id=i;
+ IF q<>70 THEN RAISE EXCEPTION 'Expected 70 stock, got %',q; END IF;
+ UPDATE orders SET status='cancelled' WHERE id=o;
+ SELECT quantity INTO q FROM branch_stock WHERE branch_id=br AND item_id=i;
+ IF q<>90 THEN RAISE EXCEPTION 'Expected 90 stock, got %',q; END IF;
+ RAISE NOTICE 'Demo passed: outstanding %, stock %',balance,q;
+END $$;
+ROLLBACK;

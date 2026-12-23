@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BusinessOS AI
 
-## Getting Started
+BusinessOS AI is a role-based retail operating system connected to a local multi-store marketplace. This repository contains the static Next.js frontend, role-specific dashboard overviews, generated marketplace assets, and the PostgreSQL prototype schema.
 
-First, run the development server:
+## Current frontend
+
+- Customer marketplace with responsive product, category and store sections
+- Authentication and business-registration screens
+- Role-specific overview dashboards and navigation for Super Admin, Business Owner, Branch Manager, Operations Staff, Cashier, Supplier and Delivery Rider
+- Shared BusinessOS design standard in [`FRONTEND_DESIGN_GUIDE.md`](./FRONTEND_DESIGN_GUIDE.md)
+
+Only overview dashboards are implemented for internal roles. Other sidebar destinations are placeholders for future module screens.
+
+## Technology
+
+- Next.js 16
+- React 19
+- TypeScript
+- CSS Modules and Tailwind CSS 4
+- PostgreSQL 15+ prototype schema
+
+## Run the frontend
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Useful preview routes:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/marketplace`
+- `/dashboard`
+- `/dashboard/admin`
+- `/dashboard/owner`
+- `/dashboard/manager`
+- `/dashboard/operations`
+- `/dashboard/cashier`
+- `/dashboard/supplier`
+- `/dashboard/rider`
 
-## Learn More
+## Database
 
-To learn more about Next.js, take a look at the following resources:
+Database files are stored in [`database/`](./database):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [`setup.sql`](./database/setup.sql) — schema, tables, indexes, triggers and workflow functions
+- [`demo.sql`](./database/demo.sql) — transactional workflow verification that rolls back after testing
+- [`database_diagram.png`](./database/database_diagram.png) — current entity relationship diagram
+- [`database/README.md`](./database/README.md) — PostgreSQL setup and workflow notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Create a fresh PostgreSQL database named `businessos_ai_v2`, connect to it, run `database/setup.sql`, and then run `database/demo.sql`. Do not execute the schema over an existing database containing data.
 
-## Deploy on Vercel
+## Validation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run lint
+npm run build
+```
