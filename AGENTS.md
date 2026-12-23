@@ -36,3 +36,15 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## BusinessOS AI Project Conventions
+
+Before creating or editing any screen in this repository, read `CONTRIBUTING.md`, `FRONTEND_DESIGN_GUIDE.md`, and `lib/types.ts`.
+
+- **Dashboard shell is shared:** `app/dashboard/layout.tsx` and `app/dashboard/dashboard-shell.tsx` automatically render the Sidebar, Topbar, active nav state, and role accent variables for all `/dashboard/<role>/*` routes. Only render page content inside `app/dashboard/<role>/<module>/page.tsx` — never duplicate the sidebar or topbar.
+- **Avoid shared-file merge conflicts:** Do not edit `app/dashboard/layout.tsx`, `app/dashboard/dashboard-shell.tsx`, or `app/dashboard/dashboard-data.ts` unless explicitly asked to add/change navigation routes. Use colocated `*.module.css` files for new screen styles.
+- **Use shared schema types (`@/lib/types`):** Always import domain interfaces and status enums from `lib/types.ts` (aligned with `database/setup.sql`). Do not invent incompatible field names or status values.
+- **Keep mock data decoupled:** Place mock data and stateful mock helpers in separate files (e.g. `lib/mock-data/` or colocated `mock-data.ts`) so backend PostgreSQL APIs can replace them cleanly later.
+- **Follow `FRONTEND_DESIGN_GUIDE.md`:** Respect role permissions, typography, colors, spacing, and mobile breakpoints. Reuse `<DashboardIcon />` from `app/dashboard/dashboard-icons.tsx`.
+- **Next.js 16 build check:** Wrap components using `useSearchParams()` / `usePathname()` in `<Suspense>` when needed, and verify changes with `npm run lint` and `npm run build`.
+
