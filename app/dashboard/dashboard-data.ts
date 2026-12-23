@@ -33,7 +33,7 @@ export type IconName =
   | "trend"
   | "calendar";
 
-type NavItem = { label: string; icon: IconName; badge?: string };
+export type NavItem = { label: string; href: string; icon: IconName; badge?: string };
 type Kpi = { label: string; value: string; change: string; icon: IconName; tone?: "warning" | "neutral" };
 type Priority = { title: string; detail: string; value: string; tone: "purple" | "green" | "amber" | "red" };
 type Action = { label: string; icon: IconName };
@@ -68,10 +68,12 @@ export type DashboardConfig = {
   noteText: string;
 };
 
-const commonSettings: NavItem[] = [
-  { label: "Reports", icon: "reports" },
-  { label: "Settings", icon: "settings" },
-];
+function commonSettings(role: DashboardRole): NavItem[] {
+  return [
+    { label: "Reports", href: `/dashboard/${role}/reports`, icon: "reports" },
+    { label: "Settings", href: `/dashboard/${role}/settings`, icon: "settings" },
+  ];
+}
 
 export const roleSlugs: DashboardRole[] = ["admin", "owner", "manager", "operations", "cashier", "supplier", "rider"];
 
@@ -89,15 +91,15 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
     cta: "Review registrations",
     ctaIcon: "shield",
     nav: [
-      { label: "Dashboard", icon: "dashboard" },
-      { label: "Registrations", icon: "shield", badge: "14" },
-      { label: "Businesses", icon: "store" },
-      { label: "Branches", icon: "branches" },
-      { label: "Users", icon: "users" },
-      { label: "Categories", icon: "box" },
-      { label: "Marketplace", icon: "cart" },
-      { label: "Orders Monitor", icon: "orders" },
-      ...commonSettings,
+      { label: "Dashboard", href: "/dashboard/admin", icon: "dashboard" },
+      { label: "Registrations", href: "/dashboard/admin/registrations", icon: "shield", badge: "14" },
+      { label: "Businesses", href: "/dashboard/admin/businesses", icon: "store" },
+      { label: "Branches", href: "/dashboard/admin/branches", icon: "branches" },
+      { label: "Users", href: "/dashboard/admin/users", icon: "users" },
+      { label: "Categories", href: "/dashboard/admin/categories", icon: "box" },
+      { label: "Marketplace", href: "/dashboard/admin/marketplace", icon: "cart" },
+      { label: "Orders Monitor", href: "/dashboard/admin/orders-monitor", icon: "orders" },
+      ...commonSettings("admin"),
     ],
     kpis: [
       { label: "Active businesses", value: "328", change: "+12 this month", icon: "store" },
@@ -146,12 +148,17 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
     cta: "New sale",
     ctaIcon: "cart",
     nav: [
-      { label: "Dashboard", icon: "dashboard" }, { label: "Multi-Branch", icon: "branches" },
-      { label: "POS & Sales", icon: "cart" }, { label: "Inventory", icon: "box" },
-      { label: "Products", icon: "orders" }, { label: "Online Orders", icon: "orders", badge: "24" },
-      { label: "Suppliers", icon: "supplier" }, { label: "Purchase & Receiving", icon: "truck" },
-      { label: "Expenses", icon: "wallet" }, { label: "Staff & Roles", icon: "users" },
-      ...commonSettings,
+      { label: "Dashboard", href: "/dashboard/owner", icon: "dashboard" },
+      { label: "Multi-Branch", href: "/dashboard/owner/branches", icon: "branches" },
+      { label: "POS & Sales", href: "/dashboard/owner/pos", icon: "cart" },
+      { label: "Inventory", href: "/dashboard/owner/inventory", icon: "box" },
+      { label: "Products", href: "/dashboard/owner/products", icon: "orders" },
+      { label: "Online Orders", href: "/dashboard/owner/orders", icon: "orders", badge: "24" },
+      { label: "Suppliers", href: "/dashboard/owner/suppliers", icon: "supplier" },
+      { label: "Purchase & Receiving", href: "/dashboard/owner/purchases", icon: "truck" },
+      { label: "Expenses", href: "/dashboard/owner/expenses", icon: "wallet" },
+      { label: "Staff & Roles", href: "/dashboard/owner/staff", icon: "users" },
+      ...commonSettings("owner"),
     ],
     kpis: [
       { label: "Total sales", value: "Rs. 3.24M", change: "+18.4%", icon: "cart" },
@@ -200,12 +207,17 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
     cta: "Create purchase request",
     ctaIcon: "receipt",
     nav: [
-      { label: "Branch Dashboard", icon: "dashboard" }, { label: "Products", icon: "box" },
-      { label: "Inventory", icon: "branches", badge: "12" }, { label: "Stock Transfers", icon: "truck" },
-      { label: "POS Transactions", icon: "receipt" }, { label: "Online Orders", icon: "orders", badge: "9" },
-      { label: "Purchase Requests", icon: "supplier" }, { label: "Goods Receiving", icon: "box" },
-      { label: "Branch Staff", icon: "users" }, { label: "Cashier Shifts", icon: "clock" },
-      ...commonSettings,
+      { label: "Branch Dashboard", href: "/dashboard/manager", icon: "dashboard" },
+      { label: "Products", href: "/dashboard/manager/products", icon: "box" },
+      { label: "Inventory", href: "/dashboard/manager/inventory", icon: "branches", badge: "12" },
+      { label: "Stock Transfers", href: "/dashboard/manager/transfers", icon: "truck" },
+      { label: "POS Transactions", href: "/dashboard/manager/pos", icon: "receipt" },
+      { label: "Online Orders", href: "/dashboard/manager/orders", icon: "orders", badge: "9" },
+      { label: "Purchase Requests", href: "/dashboard/manager/purchases", icon: "supplier" },
+      { label: "Goods Receiving", href: "/dashboard/manager/receiving", icon: "box" },
+      { label: "Branch Staff", href: "/dashboard/manager/staff", icon: "users" },
+      { label: "Cashier Shifts", href: "/dashboard/manager/shifts", icon: "clock" },
+      ...commonSettings("manager"),
     ],
     kpis: [
       { label: "Today’s sales", value: "Rs. 428K", change: "+12.6%", icon: "cart" },
@@ -254,12 +266,17 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
     cta: "Scan an order",
     ctaIcon: "scan",
     nav: [
-      { label: "Operations Dashboard", icon: "dashboard" }, { label: "Product Lookup", icon: "search" },
-      { label: "Inventory", icon: "box", badge: "12" }, { label: "Stock Receiving", icon: "truck" },
-      { label: "Stock Movements", icon: "branches" }, { label: "Online Orders", icon: "orders", badge: "18" },
-      { label: "Delivery Management", icon: "route" }, { label: "Pickup Orders", icon: "store" },
-      { label: "Purchase Requests", icon: "supplier" }, { label: "Notifications", icon: "bell" },
-      { label: "Operational Reports", icon: "reports" },
+      { label: "Operations Dashboard", href: "/dashboard/operations", icon: "dashboard" },
+      { label: "Product Lookup", href: "/dashboard/operations/products", icon: "search" },
+      { label: "Inventory", href: "/dashboard/operations/inventory", icon: "box", badge: "12" },
+      { label: "Stock Receiving", href: "/dashboard/operations/receiving", icon: "truck" },
+      { label: "Stock Movements", href: "/dashboard/operations/movements", icon: "branches" },
+      { label: "Online Orders", href: "/dashboard/operations/orders", icon: "orders", badge: "18" },
+      { label: "Delivery Management", href: "/dashboard/operations/deliveries", icon: "route" },
+      { label: "Pickup Orders", href: "/dashboard/operations/pickups", icon: "store" },
+      { label: "Purchase Requests", href: "/dashboard/operations/purchases", icon: "supplier" },
+      { label: "Notifications", href: "/dashboard/operations/notifications", icon: "bell" },
+      { label: "Operational Reports", href: "/dashboard/operations/reports", icon: "reports" },
     ],
     kpis: [
       { label: "Orders to process", value: "18", change: "5 high priority", icon: "orders", tone: "warning" },
@@ -308,10 +325,14 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
     cta: "Open POS billing",
     ctaIcon: "scan",
     nav: [
-      { label: "Cashier Home", icon: "dashboard" }, { label: "POS Billing", icon: "cart" },
-      { label: "Sales History", icon: "receipt" }, { label: "Hold Bills", icon: "clock", badge: "2" },
-      { label: "Returns & Exchange", icon: "branches" }, { label: "Shift Summary", icon: "reports" },
-      { label: "My Profile", icon: "users" }, { label: "Register Settings", icon: "settings" },
+      { label: "Cashier Home", href: "/dashboard/cashier", icon: "dashboard" },
+      { label: "POS Billing", href: "/dashboard/cashier/pos", icon: "cart" },
+      { label: "Sales History", href: "/dashboard/cashier/sales", icon: "receipt" },
+      { label: "Hold Bills", href: "/dashboard/cashier/held-bills", icon: "clock", badge: "2" },
+      { label: "Returns & Exchange", href: "/dashboard/cashier/returns", icon: "branches" },
+      { label: "Shift Summary", href: "/dashboard/cashier/shift", icon: "reports" },
+      { label: "My Profile", href: "/dashboard/cashier/profile", icon: "users" },
+      { label: "Register Settings", href: "/dashboard/cashier/settings", icon: "settings" },
     ],
     kpis: [
       { label: "Shift sales", value: "Rs. 92,450", change: "+11% vs last shift", icon: "cart" },
@@ -360,11 +381,16 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
     cta: "View new requests",
     ctaIcon: "supplier",
     nav: [
-      { label: "Supplier Dashboard", icon: "dashboard" }, { label: "New Requests", icon: "orders", badge: "6" },
-      { label: "Accepted Orders", icon: "check" }, { label: "Processing", icon: "box" },
-      { label: "Dispatches", icon: "truck" }, { label: "Delivery History", icon: "clock" },
-      { label: "Retail Partners", icon: "store" }, { label: "Notifications", icon: "bell" },
-      { label: "Company Profile", icon: "supplier" }, { label: "Settings", icon: "settings" },
+      { label: "Supplier Dashboard", href: "/dashboard/supplier", icon: "dashboard" },
+      { label: "New Requests", href: "/dashboard/supplier/requests", icon: "orders", badge: "6" },
+      { label: "Accepted Orders", href: "/dashboard/supplier/accepted", icon: "check" },
+      { label: "Processing", href: "/dashboard/supplier/processing", icon: "box" },
+      { label: "Dispatches", href: "/dashboard/supplier/dispatches", icon: "truck" },
+      { label: "Delivery History", href: "/dashboard/supplier/history", icon: "clock" },
+      { label: "Retail Partners", href: "/dashboard/supplier/partners", icon: "store" },
+      { label: "Notifications", href: "/dashboard/supplier/notifications", icon: "bell" },
+      { label: "Company Profile", href: "/dashboard/supplier/profile", icon: "supplier" },
+      { label: "Settings", href: "/dashboard/supplier/settings", icon: "settings" },
     ],
     kpis: [
       { label: "New requests", value: "6", change: "2 due today", icon: "orders", tone: "warning" },
@@ -413,11 +439,15 @@ export const dashboardConfigs: Record<DashboardRole, DashboardConfig> = {
     cta: "Start route",
     ctaIcon: "route",
     nav: [
-      { label: "Rider Dashboard", icon: "dashboard" }, { label: "My Deliveries", icon: "orders", badge: "8" },
-      { label: "Active Route", icon: "route" }, { label: "Completed", icon: "check" },
-      { label: "COD Summary", icon: "wallet" }, { label: "Delivery History", icon: "clock" },
-      { label: "Notifications", icon: "bell" }, { label: "My Profile", icon: "users" },
-      { label: "Help & Support", icon: "settings" },
+      { label: "Rider Dashboard", href: "/dashboard/rider", icon: "dashboard" },
+      { label: "My Deliveries", href: "/dashboard/rider/deliveries", icon: "orders", badge: "8" },
+      { label: "Active Route", href: "/dashboard/rider/route", icon: "route" },
+      { label: "Completed", href: "/dashboard/rider/completed", icon: "check" },
+      { label: "COD Summary", href: "/dashboard/rider/cod", icon: "wallet" },
+      { label: "Delivery History", href: "/dashboard/rider/history", icon: "clock" },
+      { label: "Notifications", href: "/dashboard/rider/notifications", icon: "bell" },
+      { label: "My Profile", href: "/dashboard/rider/profile", icon: "users" },
+      { label: "Help & Support", href: "/dashboard/rider/support", icon: "settings" },
     ],
     kpis: [
       { label: "Assigned today", value: "8", change: "6 stops remaining", icon: "orders" },
