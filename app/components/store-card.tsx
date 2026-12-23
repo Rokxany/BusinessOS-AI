@@ -6,6 +6,7 @@ import { MarketplaceIcon } from "./marketplace-icons";
 import styles from "./store-card.module.css";
 
 export interface MarketplaceStore {
+  /** Unique physical branch identifier. */
   id: string;
   initials: string;
   name: string;
@@ -16,12 +17,15 @@ export interface MarketplaceStore {
   distance: string;
   tone: "blue" | "red" | "green" | "orange";
   image: string;
+  logo: string;
   tags: readonly string[];
+  productIds: readonly string[];
 }
 
 export interface StoreCardProps {
   store: MarketplaceStore;
   saved?: boolean;
+  selected?: boolean;
   onToggleSave?: (store: MarketplaceStore) => void;
   href?: string;
   onViewStore?: (store: MarketplaceStore) => void;
@@ -30,16 +34,17 @@ export interface StoreCardProps {
 export function StoreCard({
   store,
   saved = false,
+  selected = false,
   onToggleSave,
   href = "#products",
   onViewStore,
 }: StoreCardProps) {
   return (
-    <article className={styles.storeCard}>
+    <article className={`${styles.storeCard} ${selected ? styles.selectedStoreCard : ""}`} data-branch-id={store.id}>
       <div className={styles.storeStage}>
         <Image
           src={`/marketplace/store-${store.image}.png`}
-          alt={`${store.name} storefront`}
+          alt={`${store.name}, ${store.branch} storefront`}
           fill
           sizes="(max-width: 680px) 280px, (max-width: 1380px) 45vw, 24vw"
         />
@@ -50,7 +55,7 @@ export function StoreCard({
         <button
           type="button"
           className={`${styles.heartButton} ${saved ? styles.heartSaved : ""}`}
-          aria-label={saved ? `Remove ${store.name} from saved` : `Save ${store.name}`}
+          aria-label={saved ? `Remove ${store.name}, ${store.branch} from saved` : `Save ${store.name}, ${store.branch}`}
           aria-pressed={saved}
           onClick={() => onToggleSave?.(store)}
         >
@@ -60,8 +65,14 @@ export function StoreCard({
 
       <div className={styles.storeBody}>
         <div className={styles.storeHeader}>
-          <div className={`${styles.storeAvatar} ${styles[store.tone]}`}>
-            {store.initials}
+          <div className={`${styles.storeAvatar} ${styles.logoAvatar}`}>
+            <Image
+              src={`/marketplace/logo-${store.logo}.svg`}
+              alt={`${store.name} logo`}
+              width={40}
+              height={40}
+              className={store.logo === "haier" ? styles.haierLogo : styles.storeLogo}
+            />
           </div>
           <div className={styles.storeTitle}>
             <h3>{store.name}</h3>
@@ -87,6 +98,8 @@ export function StoreCard({
           <Link
             href={href}
             className={styles.viewStoreLink}
+            aria-label={`View ${store.name}, ${store.branch}`}
+            aria-current={selected ? "true" : undefined}
             onClick={() => onViewStore?.(store)}
           >
             View Store →

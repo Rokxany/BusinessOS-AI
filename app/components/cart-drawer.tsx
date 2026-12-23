@@ -9,6 +9,7 @@ import styles from "./cart-drawer.module.css";
 export interface CartItemEntry {
   product: MarketplaceProduct;
   qty: number;
+  unavailable?: boolean;
 }
 
 export interface CartDrawerProps {
@@ -40,6 +41,7 @@ export function CartDrawer({
   }, [open, onClose]);
 
   const totalCount = items.reduce((sum, item) => sum + item.qty, 0);
+  const hasUnavailableItems = items.some((item) => item.unavailable);
   const subtotal = items.reduce(
     (sum, item) => sum + item.product.price * item.qty,
     0
@@ -89,7 +91,7 @@ export function CartDrawer({
               </button>
             </div>
           ) : (
-            items.map(({ product, qty }) => (
+            items.map(({ product, qty, unavailable }) => (
               <div className={styles.cartItem} key={product.id}>
                 <div className={styles.cartThumb}>
                   <Image
@@ -102,6 +104,7 @@ export function CartDrawer({
                 <div className={styles.cartItemBody}>
                   <h4>{product.name}</h4>
                   <p>{product.store}</p>
+                  {unavailable && <p className={styles.unavailableItem}>Unavailable in your delivery area</p>}
                   <div className={styles.cartItemControls}>
                     <strong>{formatMarketplacePrice(product.price * qty)}</strong>
                     <div className={styles.cartQty}>
@@ -117,6 +120,7 @@ export function CartDrawer({
                         type="button"
                         aria-label={`Increase ${product.name}`}
                         onClick={() => onUpdateQty(product.id, 1)}
+                        disabled={unavailable}
                       >
                         +
                       </button>
@@ -150,9 +154,11 @@ export function CartDrawer({
               type="button"
               className={styles.checkoutBtn}
               onClick={() => onCheckout?.()}
+              disabled={hasUnavailableItems}
             >
               Proceed to Checkout →
             </button>
+            {hasUnavailableItems && <p className={styles.cartAreaNotice}>Change your area or remove unavailable items to continue.</p>}
           </div>
         ) : null}
       </aside>

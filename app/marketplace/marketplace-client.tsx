@@ -1,16 +1,17 @@
 "use client";
 
 import { CartDrawer } from "@/app/components/cart-drawer";
-import {
-  DEFAULT_LOCATIONS,
-  MarketplaceHeader,
-} from "@/app/components/marketplace-header";
+import { MarketplaceHeader } from "@/app/components/marketplace-header";
 import { MarketplaceIcon } from "@/app/components/marketplace-icons";
 import { MarketplaceSidebar } from "@/app/components/marketplace-sidebar";
 import {
   ProductCard,
   type MarketplaceProduct,
 } from "@/app/components/product-card";
+import { marketplaceProducts as products } from "./product-data";
+import { getLocalProductOffer, getNearbyStores } from "./branch-data";
+import { useDeliveryArea, useGuestCart } from "./guest-store";
+import { GuestSignInReminder } from "@/app/components/guest-sign-in-reminder";
 import {
   StoreCard,
   type MarketplaceStore,
@@ -90,125 +91,13 @@ const categories = [
   { id: "automotive", image: "automotive", label: "Automotive", tone: "gray", filter: "All" as ProductFilter },
 ] as const;
 
-const stores: MarketplaceStore[] = [
-  {
-    id: "haier",
-    initials: "H",
-    name: "Haier Official Store",
-    branch: "3 Branches",
-    delivery: "30–60 min",
-    rating: "4.8",
-    reviews: "1.2k",
-    distance: "2.1 km",
-    tone: "blue",
-    image: "electronics",
-    tags: ["electronics", "acs", "refrigerators"],
-  },
-  {
-    id: "ahmed",
-    initials: "AE",
-    name: "Ahmed Electronics",
-    branch: "DHA Branch",
-    delivery: "30–45 min",
-    rating: "4.6",
-    reviews: "856",
-    distance: "1.8 km",
-    tone: "red",
-    image: "electronics",
-    tags: ["electronics", "refrigerators", "mobiles"],
-  },
-  {
-    id: "kifayat",
-    initials: "K",
-    name: "Kifayat Grocery",
-    branch: "2 Branches",
-    delivery: "20–40 min",
-    rating: "4.7",
-    reviews: "2.3k",
-    distance: "2.5 km",
-    tone: "green",
-    image: "grocery",
-    tags: ["groceries", "grocery", "essentials"],
-  },
-  {
-    id: "alfatah",
-    initials: "AF",
-    name: "Al-Fatah Appliances",
-    branch: "Clifton Branch",
-    delivery: "30–60 min",
-    rating: "4.5",
-    reviews: "643",
-    distance: "4.9 km",
-    tone: "orange",
-    image: "electronics",
-    tags: ["electronics", "appliances", "home"],
-  },
-];
-
-const products: MarketplaceProduct[] = [
-  {
-    id: "haier-ac",
-    kind: "ac",
-    category: "ACs",
-    badge: "Bestseller",
-    name: "Haier 1.5 Ton Inverter AC",
-    store: "Haier Official Store",
-    rating: "4.8",
-    reviews: "220",
-    price: 144999,
-  },
-  {
-    id: "dawlance-fridge",
-    kind: "fridge",
-    category: "Refrigerators",
-    badge: "10% Off",
-    name: "Dawlance Refrigerator 14 Cu Ft",
-    store: "Ahmed Electronics",
-    rating: "4.6",
-    reviews: "189",
-    price: 109000,
-    oldPrice: 121000,
-  },
-  {
-    id: "samsung-a16",
-    kind: "phone",
-    category: "Mobiles",
-    name: "Samsung Galaxy A16",
-    store: "Mobile World",
-    rating: "4.7",
-    reviews: "450",
-    price: 46999,
-  },
-  {
-    id: "falak-rice",
-    kind: "rice",
-    category: "Groceries",
-    name: "Falak Basmati Rice 5kg",
-    store: "Kifayat Grocery",
-    rating: "4.6",
-    reviews: "310",
-    price: 2450,
-  },
-  {
-    id: "orient-microwave",
-    kind: "microwave",
-    category: "Appliances",
-    badge: "10% Off",
-    name: "Orient Microwave Oven 20L",
-    store: "Al-Fatah Appliances",
-    rating: "4.5",
-    reviews: "139",
-    price: 21500,
-    oldPrice: 23900,
-  },
-];
-
 export default function MarketplaceClient() {
   const [activeNav, setActiveNav] = useState("home");
   const [activeCategory, setActiveCategory] = useState("electronics");
   const [activeFilter, setActiveFilter] = useState<ProductFilter>("All");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedLocation, setSelectedLocation] = useState(DEFAULT_LOCATIONS[0]);
+  const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
+  const { area: selectedLocation, selectArea: setSelectedLocation } = useDeliveryArea();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [heroIndex, setHeroIndex] = useState(0);
@@ -219,10 +108,7 @@ export default function MarketplaceClient() {
   const [quantities, setQuantities] = useState<Record<string, number>>(() =>
     Object.fromEntries(products.map((p) => [p.id, 1]))
   );
-  const [cart, setCart] = useState<Record<string, number>>({
-    "haier-ac": 1,
-    "falak-rice": 2,
-  });
+  const [cart, setCart] = useGuestCart();
   const [recentlyAdded, setRecentlyAdded] = useState<string | null>(null);
   const [cartPulseKey, setCartPulseKey] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
@@ -253,20 +139,17 @@ export default function MarketplaceClient() {
 
   function handleSidebarNavigate(itemId: string) {
     setActiveNav(itemId);
-    if (itemId === "home") {
+    if (itemId === "home" || itemId === "stores" || itemId === "nearby") {
       setActiveFilter("All");
       setSearchQuery("");
+      setSelectedBranchId(null);
     }
   }
 
   function toggleSavedStore(store: MarketplaceStore) {
-    setSavedStores((prev) => {
-      const exists = prev.includes(store.id);
-      showToast(
-        exists ? `Removed ${store.name} from saved stores` : `Saved ${store.name}`
-      );
-      return exists ? prev.filter((item) => item !== store.id) : [...prev, store.id];
-    });
+    const exists = savedStores.includes(store.id);
+    setSavedStores((prev) => prev.includes(store.id) ? prev.filter((item) => item !== store.id) : [...prev, store.id]);
+    showToast(exists ? `Removed ${store.name}, ${store.branch} from saved stores` : `Saved ${store.name}, ${store.branch}`);
   }
 
   function toggleSavedProduct(product: MarketplaceProduct) {
@@ -291,10 +174,16 @@ export default function MarketplaceClient() {
   }
 
   function addToCart(product: MarketplaceProduct) {
-    const qty = quantities[product.id] ?? 1;
+    const item = products.find((candidate) => candidate.id === product.id);
+    if (!item || !getLocalProductOffer(selectedLocation, product.id)) return;
+    const qty = Math.min(quantities[product.id] ?? 1, Math.min(10, item.stock) - (cart[product.id] ?? 0));
+    if (qty <= 0) {
+      showToast("The available quantity is already in your cart");
+      return;
+    }
     setCart((prev) => ({
       ...prev,
-      [product.id]: (prev[product.id] ?? 0) + qty,
+      [product.id]: Math.min(10, item.stock, (prev[product.id] ?? 0) + qty),
     }));
     setRecentlyAdded(product.id);
     setCartPulseKey((key) => key + 1);
@@ -307,6 +196,8 @@ export default function MarketplaceClient() {
   }
 
   function updateCartQty(id: string, delta: number) {
+    const item = products.find((candidate) => candidate.id === id);
+    if (!item || (delta > 0 && !getLocalProductOffer(selectedLocation, id))) return;
     setCart((prev) => {
       const next = (prev[id] ?? 0) + delta;
       if (next <= 0) {
@@ -314,7 +205,7 @@ export default function MarketplaceClient() {
         delete rest[id];
         return rest;
       }
-      return { ...prev, [id]: next };
+      return { ...prev, [id]: Math.min(next, 10, item.stock) };
     });
   }
 
@@ -327,6 +218,7 @@ export default function MarketplaceClient() {
   }
 
   function handleCategoryClick(catId: string, mappedFilter: ProductFilter) {
+    setSelectedBranchId(null);
     setActiveCategory(catId);
     setActiveFilter(mappedFilter);
     setActiveNav("categories");
@@ -336,6 +228,9 @@ export default function MarketplaceClient() {
   }
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const stores = useMemo(() => getNearbyStores(selectedLocation), [selectedLocation]);
+  const localOffers = useMemo(() => new Map(products.map((product) => [product.id, getLocalProductOffer(selectedLocation, product.id)])), [selectedLocation]);
+  const selectedBranch = stores.find((store) => store.id === selectedBranchId);
 
   const filteredStores = useMemo(() => {
     if (!normalizedQuery) return stores;
@@ -345,28 +240,29 @@ export default function MarketplaceClient() {
         store.branch.toLowerCase().includes(normalizedQuery) ||
         store.tags.some((tag) => tag.includes(normalizedQuery))
     );
-  }, [normalizedQuery]);
+  }, [normalizedQuery, stores]);
 
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
       const matchesFilter = activeFilter === "All" || product.category === activeFilter;
+      const matchesBranch = !selectedBranch || selectedBranch.productIds.includes(product.id);
       const matchesSearch =
         !normalizedQuery ||
         product.name.toLowerCase().includes(normalizedQuery) ||
         product.store.toLowerCase().includes(normalizedQuery) ||
         product.category.toLowerCase().includes(normalizedQuery);
-      return matchesFilter && matchesSearch;
-    });
-  }, [activeFilter, normalizedQuery]);
+      return matchesFilter && matchesSearch && matchesBranch && Boolean(localOffers.get(product.id));
+    }).sort((a, b) => (localOffers.get(a.id)?.distanceKm ?? Infinity) - (localOffers.get(b.id)?.distanceKm ?? Infinity));
+  }, [activeFilter, normalizedQuery, selectedBranch, localOffers]);
 
   const cartItems = useMemo(() => {
     return Object.entries(cart)
-      .map(([id, qty]) => {
+      .flatMap(([id, qty]) => {
         const product = products.find((p) => p.id === id);
-        return product ? { product, qty } : null;
-      })
-      .filter((entry): entry is { product: MarketplaceProduct; qty: number } => entry !== null);
-  }, [cart]);
+        const offer = localOffers.get(id);
+        return product ? [{ product, qty, unavailable: !offer }] : [];
+      });
+  }, [cart, localOffers]);
 
   const totalCartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
   const currentSlide = heroSlides[heroIndex];
@@ -384,23 +280,18 @@ export default function MarketplaceClient() {
         <MarketplaceHeader
           onOpenMenu={() => setMobileMenuOpen(true)}
           selectedLocation={selectedLocation}
-          onSelectLocation={(loc) => {
-            setSelectedLocation(loc);
-            showToast(`Delivery area set to ${loc}`);
-          }}
+          onSelectLocation={setSelectedLocation}
           searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
+          onSearchChange={(value) => {
+            setSelectedBranchId(null);
+            setSearchQuery(value);
+          }}
           onSearchSubmit={() =>
             document.getElementById("products")?.scrollIntoView({ behavior: "smooth" })
           }
           cartCount={totalCartCount}
           cartPulseKey={cartPulseKey}
           onOpenCart={() => setCartOpen(true)}
-          onOrdersClick={() => showToast("Showing your recent orders view")}
-          onNotificationsClick={() =>
-            showToast("You’re all caught up on notifications")
-          }
-          onUserClick={() => showToast("Signed in as Ahmed")}
         />
 
         <div className={styles.content}>
@@ -527,6 +418,7 @@ export default function MarketplaceClient() {
                   setActiveFilter("All");
                   setActiveCategory("electronics");
                   setSearchQuery("");
+                  setSelectedBranchId(null);
                   document
                     .getElementById("products")
                     ?.scrollIntoView({ behavior: "smooth" });
@@ -565,20 +457,18 @@ export default function MarketplaceClient() {
                 Popular Stores Near You{" "}
                 <small>
                   <MarketplaceIcon name="pin" className={styles.icon} />
-                  {selectedLocation}
+                  {selectedLocation ?? "Select your area"}
                 </small>
               </h2>
-              <Link href="#stores" className={styles.headingLink}>
+              <button type="button" className={styles.headingLink} onClick={() => { setSearchQuery(""); setSelectedBranchId(null); setActiveFilter("All"); }}>
                 View All Stores <span aria-hidden="true">→</span>
-              </Link>
+              </button>
             </div>
 
             {filteredStores.length === 0 ? (
               <div className={styles.emptyState}>
-                <p>No stores match &ldquo;{searchQuery}&rdquo; right now.</p>
-                <button type="button" onClick={() => setSearchQuery("")}>
-                  Reset Search
-                </button>
+                <p>{!selectedLocation ? "Select your delivery area to discover nearby stores." : searchQuery ? `No nearby stores match “${searchQuery}”.` : "No featured stores are available in this delivery area yet."}</p>
+                {searchQuery && <button type="button" onClick={() => setSearchQuery("")}>Reset Search</button>}
               </div>
             ) : (
               <div className={styles.storeGrid}>
@@ -587,10 +477,13 @@ export default function MarketplaceClient() {
                     key={store.id}
                     store={store}
                     saved={savedStores.includes(store.id)}
+                    selected={store.id === selectedBranchId}
                     onToggleSave={toggleSavedStore}
                     onViewStore={(selected) => {
-                      setSearchQuery(selected.name.split(" ")[0]);
-                      showToast(`Viewing products from ${selected.name}`);
+                      setSelectedBranchId(selected.id);
+                      setSearchQuery("");
+                      setActiveFilter("All");
+                      showToast(`Viewing ${selected.name}, ${selected.branch}`);
                     }}
                   />
                 ))}
@@ -602,7 +495,7 @@ export default function MarketplaceClient() {
           <section className={styles.marketSection} id="products">
             <div className={styles.productsHeading}>
               <div className={styles.productsTitleWrap}>
-                <h2>Recommended for You</h2>
+                <h2>{selectedBranch ? `${selectedBranch.name} · ${selectedBranch.branch}` : "Recommended for You"}</h2>
                 <span className={styles.resultCount}>
                   {filteredProducts.length}{" "}
                   {filteredProducts.length === 1 ? "item" : "items"}
@@ -628,6 +521,7 @@ export default function MarketplaceClient() {
                 onClick={() => {
                   setActiveFilter("All");
                   setSearchQuery("");
+                  setSelectedBranchId(null);
                 }}
               >
                 View All <span aria-hidden="true">→</span>
@@ -637,17 +531,14 @@ export default function MarketplaceClient() {
             {filteredProducts.length === 0 ? (
               <div className={styles.emptyState}>
                 <p>
-                  No products found for{" "}
-                  <strong>
-                    {searchQuery ? `“${searchQuery}”` : activeFilter}
-                  </strong>
-                  .
+                  {!selectedLocation ? "Choose your delivery area to see available products." : `No products available in this area for ${searchQuery ? `“${searchQuery}”` : activeFilter === "All" ? "this selection" : activeFilter}.`}
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setActiveFilter("All");
                     setSearchQuery("");
+                    setSelectedBranchId(null);
                   }}
                 >
                   Show All Products
@@ -659,6 +550,8 @@ export default function MarketplaceClient() {
                   <ProductCard
                     key={product.id}
                     product={product}
+                    href={`/marketplace/product/${product.id}?branch=${encodeURIComponent(selectedBranch?.id ?? localOffers.get(product.id)?.id ?? "")}`}
+                    sellerBranch={selectedBranch?.branch ?? localOffers.get(product.id)?.branch}
                     saved={savedProducts.includes(product.id)}
                     quantity={quantities[product.id] ?? 1}
                     added={recentlyAdded === product.id}
@@ -677,7 +570,7 @@ export default function MarketplaceClient() {
         open={cartOpen}
         onClose={() => setCartOpen(false)}
         items={cartItems}
-        locationLabel={selectedLocation}
+        locationLabel={selectedLocation ?? undefined}
         onUpdateQty={updateCartQty}
         onRemoveItem={removeFromCart}
         onCheckout={() => {
@@ -685,6 +578,8 @@ export default function MarketplaceClient() {
           showToast("Order flow ready — connect checkout to complete purchase");
         }}
       />
+
+      <GuestSignInReminder visible={Boolean(selectedLocation) && !cartOpen} />
 
       <div
         className={`${styles.toast} ${toast ? styles.toastVisible : ""}`}

@@ -273,6 +273,24 @@
   box-shadow: 0 14px 28px rgba(105, 34, 218, 0.34);
 }
 
+.checkoutBtn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.cartItemBody .unavailableItem,
+.cartAreaNotice {
+  color: #a34726;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cartAreaNotice {
+  margin: 0;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;

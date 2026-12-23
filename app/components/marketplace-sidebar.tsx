@@ -53,7 +53,7 @@ export const DEFAULT_MARKETPLACE_NAV: SidebarNavItem[] = [
     icon: "grid",
     hasChevron: true,
   },
-  { id: "stores", label: "All Stores (Brands)", href: "/marketplace#stores", icon: "store" },
+  { id: "stores", label: "All Stores", href: "/marketplace#stores", icon: "store" },
   { id: "nearby", label: "Nearby Stores", href: "/marketplace#stores", icon: "pin" },
   {
     id: "deals",
@@ -217,6 +217,7 @@ export function MarketplaceSidebar({
               src="/marketplace/retail-pos.png"
               alt="Retail point of sale equipment"
               fill
+              loading="eager"
               sizes="180px"
             />
           </div>

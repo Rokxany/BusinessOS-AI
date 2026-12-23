@@ -92,7 +92,7 @@
   z-index: 40;
   top: calc(100% + 8px);
   left: 0;
-  min-width: 240px;
+  width: 318px;
   margin: 0;
   padding: 6px;
   list-style: none;
@@ -103,7 +103,60 @@
   animation: popIn 160ms var(--ease);
 }
 
-.locationDropdown button {
+.locationOptions {
+  display: grid;
+  gap: 8px;
+}
+
+.locationSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #d9cff1;
+  border-radius: 10px;
+  color: var(--purple);
+  background: #faf8ff;
+}
+
+.locationSearch:focus-within {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 2px rgba(111, 40, 232, .10);
+}
+
+.locationSearch input {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.locationSearch button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  color: #675b7d;
+  background: transparent;
+  cursor: pointer;
+}
+
+.locationResults {
+  display: grid;
+  gap: 3px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.locationResults button {
   display: flex;
   width: 100%;
   align-items: center;
@@ -113,24 +166,24 @@
   border-radius: 10px;
   color: var(--ink);
   background: transparent;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 550;
   text-align: left;
   cursor: pointer;
   transition: background 140ms ease;
 }
 
-.locationDropdown button:hover {
+.locationResults button:hover {
   background: #f4efff;
 }
 
-.locationDropdown .icon {
+.locationResults .icon {
   width: 17px;
   height: 17px;
   color: var(--purple);
 }
 
-.locationDropdown button span {
+.locationResults button span {
   flex: 1;
 }
 
@@ -138,6 +191,81 @@
   background: #f2ebff !important;
   color: #581cc7 !important;
   font-weight: 700 !important;
+}
+
+.noLocations {
+  margin: 4px;
+  padding: 12px;
+  color: #6b647d;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.firstLocationDialog {
+  position: fixed;
+  inset: 0;
+  width: min(460px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  overflow: auto;
+  margin: auto;
+  padding: 27px;
+  border: 1px solid #e4def0;
+  border-radius: 22px;
+  color: #17142c;
+  background: white;
+  box-shadow: 0 24px 70px rgba(26, 17, 55, .28);
+  font-family: var(--font-businessos), Arial, sans-serif;
+}
+
+.firstLocationDialog::backdrop {
+  background: rgba(24, 17, 54, .48);
+  backdrop-filter: blur(3px);
+}
+
+.locationDialogIcon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 16px;
+  color: var(--purple);
+  background: #f0e8ff;
+}
+
+.locationDialogIcon svg {
+  width: 29px;
+  height: 29px;
+}
+
+.firstLocationDialog h2 {
+  margin: 15px 0 7px;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+
+.firstLocationDialog > p {
+  margin: 0 0 19px;
+  color: #625a70;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.firstLocationDialog .locationResults {
+  max-height: 300px;
+}
+
+.firstLocationDialog .locationDialogNote {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 15px 0 0;
+  font-size: 13px;
+}
+
+.locationDialogNote svg {
+  color: #15803d;
+  flex: 0 0 auto;
 }
 
 .searchBar {
@@ -318,6 +446,10 @@
   font-weight: 750;
 }
 
+.topActions .userButton .userAvatar {
+  display: grid;
+}
+
 .userButton small {
   color: #6b647d;
   font-size: 13px;
@@ -335,6 +467,18 @@
   color: var(--ink);
   background: #f4effe;
   cursor: pointer;
+}
+
+.mobileAccountButton {
+  display: none;
+  width: 38px;
+  height: 42px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid #e3daf8;
+  border-radius: 12px;
+  color: var(--purple);
+  background: #f4effe;
 }
 
 .mobileCartButton b {
@@ -399,10 +543,30 @@
 
   .mobileBrand {
     display: inline-flex;
+    flex: 0 0 auto;
   }
 
   .locationWrap {
+    min-width: 0;
+    flex: 1 1 0;
     margin-left: auto;
+  }
+
+  .locationButton {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .locationText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .locationDropdown {
+    right: 0;
+    left: auto;
   }
 
   .locationLabel {
@@ -415,6 +579,11 @@
 
   .mobileCartButton {
     display: inline-flex;
+    flex: 0 0 44px;
+  }
+
+  .mobileAccountButton {
+    display: grid;
   }
 
   .searchBar {
@@ -424,10 +593,39 @@
 }
 
 @media (max-width: 600px) {
+  .topbar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
   .locationButton {
     height: 42px;
-    padding: 0 11px;
+    padding: 0 8px;
     font-size: 12.5px;
+  }
+
+  .mobileBrand {
+    gap: 5px;
+    padding-inline: 3px;
+    font-size: 14px;
+  }
+
+  .locationDropdown {
+    position: fixed;
+    top: 64px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+
+  .firstLocationDialog {
+    padding: 21px;
+  }
+}
+
+@media (max-width: 350px) {
+  .mobileBrand strong {
+    display: none;
   }
 }
 

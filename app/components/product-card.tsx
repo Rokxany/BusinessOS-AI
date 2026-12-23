@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { MarketplaceIcon, formatMarketplacePrice } from "./marketplace-icons";
 import styles from "./product-card.module.css";
 
@@ -19,6 +20,8 @@ export interface MarketplaceProduct {
 
 export interface ProductCardProps {
   product: MarketplaceProduct;
+  href?: string;
+  sellerBranch?: string;
   saved?: boolean;
   quantity?: number;
   added?: boolean;
@@ -29,6 +32,8 @@ export interface ProductCardProps {
 
 export function ProductCard({
   product,
+  href = `/marketplace/product/${product.id}`,
+  sellerBranch,
   saved = false,
   quantity = 1,
   added = false,
@@ -58,20 +63,22 @@ export function ProductCard({
         <MarketplaceIcon name="heart" filled={saved} className={styles.heartIcon} />
       </button>
 
-      <div className={styles.productArtwork}>
-        <Image
-          className={styles.generatedProduct}
-          src={`/marketplace/product-${product.kind}.png`}
-          alt={product.name}
-          fill
-          sizes="(max-width: 600px) 240px, (max-width: 960px) 45vw, (max-width: 1260px) 30vw, 22vw"
-        />
-      </div>
+      <Link className={styles.productArtworkLink} href={href} aria-label={`View ${product.name}`}>
+        <div className={styles.productArtwork}>
+          <Image
+            className={styles.generatedProduct}
+            src={`/marketplace/product-${product.kind}.png`}
+            alt={product.name}
+            fill
+            sizes="(max-width: 600px) 240px, (max-width: 960px) 45vw, (max-width: 1260px) 30vw, 22vw"
+          />
+        </div>
+      </Link>
 
       <div className={styles.productInfo}>
-        <h3>{product.name}</h3>
+        <h3><Link className={styles.productTitleLink} href={href}>{product.name}</Link></h3>
         <p className={styles.productStore}>
-          {product.store} <b title="Verified store">◆</b>
+          {product.store}{sellerBranch ? ` · ${sellerBranch}` : ""}
         </p>
 
         <div className={styles.ratingLine}>

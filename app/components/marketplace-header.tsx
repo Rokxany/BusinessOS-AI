@@ -3,22 +3,79 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { MarketplaceIcon } from "./marketplace-icons";
+import { DELIVERY_AREAS } from "@/app/marketplace/location-data";
 import styles from "./marketplace-header.module.css";
 
-export const DEFAULT_LOCATIONS = [
-  "DHA, Karachi",
-  "Clifton, Karachi",
-  "Gulshan-e-Iqbal, Karachi",
-  "PECHS, Karachi",
-];
+export const DEFAULT_LOCATIONS = DELIVERY_AREAS;
+
+function normalizeLocation(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function LocationOptions({ locations, selectedLocation, onChoose }: {
+  locations: readonly string[];
+  selectedLocation?: string | null;
+  onChoose: (location: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const terms = normalizeLocation(query).split(" ").filter(Boolean);
+  const results = locations.filter((location) => terms.every((term) => normalizeLocation(location).includes(term)));
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  return (
+    <form className={styles.locationOptions} onSubmit={(event) => { event.preventDefault(); if (results.length === 1) onChoose(results[0]); }}>
+      <div className={styles.locationSearch}>
+        <MarketplaceIcon name="search" />
+        <input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search area or neighborhood" aria-label="Search delivery locations" autoComplete="off" />
+        {query && <button type="button" onClick={() => { setQuery(""); inputRef.current?.focus(); }} aria-label="Clear location search"><MarketplaceIcon name="close" /></button>}
+      </div>
+      <ul className={styles.locationResults} aria-label="Available delivery areas">
+        {results.map((location) => (
+          <li key={location}>
+            <button type="button" className={location === selectedLocation ? styles.activeLocation : ""} onClick={() => onChoose(location)} aria-pressed={location === selectedLocation}>
+              <MarketplaceIcon name="pin" className={styles.icon} />
+              <span>{location}</span>
+              {location === selectedLocation && <MarketplaceIcon name="check" className={styles.icon} />}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!results.length && <p className={styles.noLocations} role="status">No matching areas. Try a nearby neighborhood.</p>}
+    </form>
+  );
+}
+
+function FirstLocationDialog({ locations, onSelect }: { locations: readonly string[]; onSelect: (location: string) => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  return (
+    <dialog ref={dialogRef} className={styles.firstLocationDialog} aria-labelledby="first-location-title" onCancel={(event) => event.preventDefault()}>
+      <span className={styles.locationDialogIcon}><MarketplaceIcon name="pin" /></span>
+      <h2 id="first-location-title">Where should we deliver?</h2>
+      <p>Choose your area to discover nearby stores and products available for delivery. You can shop as a guest.</p>
+      <LocationOptions locations={locations} onChoose={onSelect} />
+      <p className={styles.locationDialogNote}><MarketplaceIcon name="check" /> Your delivery area is remembered on this device.</p>
+    </dialog>
+  );
+}
 
 export interface MarketplaceHeaderProps {
   /** Opens the mobile navigation drawer. */
   onOpenMenu?: () => void;
   /** Currently selected delivery location. */
-  selectedLocation: string;
+  selectedLocation?: string | null;
   /** Available delivery areas for the location dropdown. */
-  locations?: string[];
+  locations?: readonly string[];
   /** Called when the user selects a delivery location. */
   onSelectLocation: (location: string) => void;
   /** Controlled search query string. */
@@ -63,12 +120,12 @@ export function MarketplaceHeader({
   cartCount,
   cartPulseKey = 0,
   onOpenCart,
-  ordersHref = "/marketplace#products",
+  ordersHref,
   onOrdersClick,
   onNotificationsClick,
-  hasNotifications = true,
-  userName = "Ahmed",
-  userInitials = "AH",
+  hasNotifications = false,
+  userName,
+  userInitials = "G",
   onUserClick,
 }: MarketplaceHeaderProps) {
   const [locationMenuOpen, setLocationMenuOpen] = useState(false);
@@ -113,41 +170,21 @@ export function MarketplaceHeader({
           type="button"
           onClick={() => setLocationMenuOpen((open) => !open)}
           aria-expanded={locationMenuOpen}
-          aria-haspopup="listbox"
+          aria-haspopup="dialog"
+          aria-label={selectedLocation ? `Change delivery area, ${selectedLocation}` : "Select delivery area"}
         >
           <MarketplaceIcon name="pin" className={styles.icon} />
           <span className={styles.locationText}>
             <span className={styles.locationLabel}>Deliver to:</span>{" "}
-            <b>{selectedLocation}</b>
+            <b>{selectedLocation ?? "Select location"}</b>
           </span>
           <small aria-hidden="true">⌄</small>
         </button>
 
-        {locationMenuOpen ? (
-          <ul
-            className={styles.locationDropdown}
-            role="listbox"
-            aria-label="Select delivery area"
-          >
-            {locations.map((loc) => (
-              <li key={loc}>
-                <button
-                  type="button"
-                  className={loc === selectedLocation ? styles.activeLocation : ""}
-                  onClick={() => {
-                    onSelectLocation(loc);
-                    setLocationMenuOpen(false);
-                  }}
-                >
-                  <MarketplaceIcon name="pin" className={styles.icon} />
-                  <span>{loc}</span>
-                  {loc === selectedLocation ? (
-                    <MarketplaceIcon name="check" className={styles.icon} />
-                  ) : null}
-                </button>
-              </li>
-            ))}
-          </ul>
+        {locationMenuOpen && selectedLocation !== null ? (
+          <div className={styles.locationDropdown} role="dialog" aria-label="Select delivery area">
+            <LocationOptions locations={locations} selectedLocation={selectedLocation} onChoose={(location) => { setLocationMenuOpen(false); onSelectLocation(location); }} />
+          </div>
         ) : null}
       </div>
 
@@ -185,7 +222,7 @@ export function MarketplaceHeader({
       </form>
 
       <nav className={styles.topActions} aria-label="Account actions">
-        <Link href={ordersHref} onClick={() => onOrdersClick?.()}>
+        <Link href={ordersHref ?? (userName ? "/marketplace#products" : "/login")} onClick={() => onOrdersClick?.()}>
           <MarketplaceIcon name="bag" className={styles.icon} />
           <span>Orders</span>
         </Link>
@@ -201,7 +238,7 @@ export function MarketplaceHeader({
             {cartCount}
           </b>
         </button>
-        <button
+        {userName && <button
           type="button"
           className={styles.iconActionButton}
           aria-label="Notifications"
@@ -209,9 +246,9 @@ export function MarketplaceHeader({
         >
           <MarketplaceIcon name="bell" className={styles.icon} />
           {hasNotifications ? <i aria-hidden="true" /> : null}
-        </button>
+        </button>}
         <span className={styles.actionDivider} aria-hidden="true" />
-        <button
+        {userName ? <button
           className={styles.userButton}
           type="button"
           onClick={() => onUserClick?.()}
@@ -219,7 +256,7 @@ export function MarketplaceHeader({
           <span className={styles.userAvatar}>{userInitials}</span>
           <b>Hi, {userName}</b>
           <small aria-hidden="true">⌄</small>
-        </button>
+        </button> : <Link href="/login" className={styles.userButton} aria-label="Sign in as a guest"><span className={styles.userAvatar}><MarketplaceIcon name="user" /></span><b>Sign in</b></Link>}
       </nav>
 
       <button
@@ -231,6 +268,8 @@ export function MarketplaceHeader({
         <MarketplaceIcon name="cart" className={styles.icon} />
         <b key={`m-${cartPulseKey}`}>{cartCount}</b>
       </button>
+      {!userName && <Link href="/login" className={styles.mobileAccountButton} aria-label="Sign in"><MarketplaceIcon name="user" /></Link>}
+      {selectedLocation === null && <FirstLocationDialog locations={locations} onSelect={onSelectLocation} />}
     </header>
   );
 }

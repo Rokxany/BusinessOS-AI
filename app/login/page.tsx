@@ -33,6 +33,9 @@ export default function LoginPage() {
       <Link href="/register" className={styles.secondaryButton}>
         Create an account
       </Link>
+      <p className={styles.footerPrompt}>
+        <Link href="/marketplace" className={styles.textLink}>Continue shopping as a guest →</Link>
+      </p>
 
       <p className={styles.footerPrompt}>
         Need help? <span className={styles.textLink}>Contact support</span>

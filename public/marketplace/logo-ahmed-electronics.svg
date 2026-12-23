@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title">
+  <title id="title">Ahmed Electronics prototype logo</title>
+  <circle cx="50" cy="50" r="48" fill="#D71932"/>
+  <path d="M27 30h32l-9 13h23L39 79l8-25H27z" fill="#fff"/>
+  <path d="M65 22h9v9M22 67h9v9" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

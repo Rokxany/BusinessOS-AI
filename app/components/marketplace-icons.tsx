@@ -6,6 +6,13 @@ export type MarketplaceIconName =
   | "tag"
   | "truck"
   | "search"
+  | "zoomIn"
+  | "share"
+  | "like"
+  | "wallet"
+  | "shield"
+  | "message"
+  | "user"
   | "bag"
   | "cart"
   | "bell"
@@ -73,6 +80,39 @@ export function MarketplaceIcon({
       <>
         <circle cx="10.5" cy="10.5" r="6" />
         <path d="m15 15 5 5" />
+      </>
+    ),
+    zoomIn: (
+      <>
+        <circle cx="10.5" cy="10.5" r="6" />
+        <path d="M10.5 7.5v6M7.5 10.5h6M15 15l5 5" />
+      </>
+    ),
+    share: (
+      <>
+        <circle cx="18" cy="5" r="2.5" />
+        <circle cx="5.5" cy="12" r="2.5" />
+        <circle cx="18" cy="19" r="2.5" />
+        <path d="m8 10.7 7.5-4.3M8 13.3l7.5 4.3" />
+      </>
+    ),
+    like: (
+      <>
+        <path d="M7 10v10H3V10h4Zm0 1 5-8 2 1v6h5a2 2 0 0 1 2 2l-2 6a2 2 0 0 1-2 2H7" />
+      </>
+    ),
+    wallet: (
+      <>
+        <rect x="3" y="5" width="18" height="14" rx="3" />
+        <path d="M3 9h18M7 15h4" />
+      </>
+    ),
+    shield: <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Zm-4 8 3 3 5-5" />,
+    message: <path d="M4 5h16v12H9l-5 4V5Zm4 4h8m-8 4h5" />,
+    user: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
       </>
     ),
     bag: (
