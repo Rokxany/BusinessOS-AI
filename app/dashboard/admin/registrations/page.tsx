@@ -31,6 +31,7 @@ export default function AdminRegistrationsPage() {
   const [enableMarketplace, setEnableMarketplace] = useState(true);
   const [enableProcurement, setEnableProcurement] = useState(true);
   const [reviewNote, setReviewNote] = useState("");
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   const selected = useMemo(
@@ -61,19 +62,55 @@ export default function AdminRegistrationsPage() {
 
   function openReview(record: AdminRegistrationRecord) {
     setSelectedId(record.brand.id);
-    setEnableMarketplace(record.brand.marketplace_enabled || true);
-    setEnableProcurement(record.brand.procurement_enabled || true);
+    setEnableMarketplace(record.brand.marketplace_enabled);
+    setEnableProcurement(record.brand.procurement_enabled);
     setReviewNote(record.notes ?? "");
+    setValidationError(null);
+  }
+
+  function toggleDocumentVerified(brandId: string, docName: string, verified: boolean) {
+    setRecords((prev) =>
+      prev.map((r) =>
+        r.brand.id === brandId
+          ? {
+              ...r,
+              documents: r.documents.map((d) =>
+                d.name === docName ? { ...d, verified } : d
+              ),
+            }
+          : r
+      )
+    );
+    setValidationError(null);
   }
 
   function applyDecision(status: "approved" | "rejected") {
     if (!selected) return;
+
+    if (selected.brand.status === status) {
+      setValidationError(`Application is already ${status}.`);
+      return;
+    }
+
+    if (status === "approved") {
+      const allDocsVerified = selected.documents.every((d) => d.verified);
+      if (!allDocsVerified) {
+        setValidationError("Verify all submitted documents before approving this brand.");
+        return;
+      }
+    }
+
+    if (status === "rejected" && !reviewNote.trim()) {
+      setValidationError("A rejection reason is required before rejecting an application.");
+      return;
+    }
+
     setRecords((prev) =>
       prev.map((r) =>
         r.brand.id === selected.brand.id
           ? {
               ...r,
-              notes: reviewNote || r.notes,
+              notes: reviewNote.trim() || r.notes,
               brand: {
                 ...r.brand,
                 status,
@@ -89,6 +126,7 @@ export default function AdminRegistrationsPage() {
         ? `${selected.brand.name} approved and workspace unlocked.`
         : `${selected.brand.name} marked as rejected.`
     );
+    setValidationError(null);
     setSelectedId(null);
   }
 
@@ -218,10 +256,23 @@ export default function AdminRegistrationsPage() {
         footer={
           selected ? (
             <>
-              <button type="button" className={s.dangerBtn} onClick={() => applyDecision("rejected")}>
+              <button
+                type="button"
+                className={s.dangerBtn}
+                disabled={selected.brand.status === "rejected"}
+                onClick={() => applyDecision("rejected")}
+              >
                 Reject Application
               </button>
-              <button type="button" className={s.primaryBtn} onClick={() => applyDecision("approved")}>
+              <button
+                type="button"
+                className={s.primaryBtn}
+                disabled={
+                  selected.brand.status === "approved" ||
+                  !selected.documents.every((d) => d.verified)
+                }
+                onClick={() => applyDecision("approved")}
+              >
                 <DashboardIcon name="shield" /> Approve Brand
               </button>
             </>
@@ -245,14 +296,45 @@ export default function AdminRegistrationsPage() {
                 {selected.documents.map((doc) => (
                   <div className={s.infoRow} key={doc.name}>
                     <span>{doc.name}</span>
-                    <StatusBadge
-                      label={doc.verified ? "Verified" : "Needs check"}
-                      tone={doc.verified ? "green" : "amber"}
-                    />
+                    <div className={s.rowActions}>
+                      <StatusBadge
+                        label={doc.verified ? "Verified" : "Unverified"}
+                        tone={doc.verified ? "green" : "amber"}
+                      />
+                      <ToggleSwitch
+                        checked={doc.verified}
+                        onChange={(next) =>
+                          toggleDocumentVerified(selected.brand.id, doc.name, next)
+                        }
+                        ariaLabel={`Mark ${doc.name} verified`}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
+              {!selected.documents.every((d) => d.verified) ? (
+                <span className={s.fieldHint}>
+                  All submitted documents must be verified before the brand can be approved.
+                </span>
+              ) : null}
             </div>
+
+            {validationError ? (
+              <div
+                role="alert"
+                style={{
+                  padding: "10px 12px",
+                  borderRadius: "10px",
+                  border: "1px solid #f5ccd4",
+                  background: "#fff5f7",
+                  color: "#c2243d",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                }}
+              >
+                {validationError}
+              </div>
+            ) : null}
 
             <div className={s.infoList}>
               <div className={s.infoRow}>

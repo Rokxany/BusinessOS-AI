@@ -104,6 +104,16 @@
   background: #ffe4e9;
 }
 
+.primaryBtn:disabled,
+.secondaryBtn:disabled,
+.dangerBtn:disabled,
+.ghostBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
 .ghostBtn {
   height: 34px;
   padding: 0 11px;
