@@ -84,11 +84,35 @@ export default function AdminRegistrationsPage() {
     setValidationError(null);
   }
 
+  function reopenApplication() {
+    if (!selected || selected.brand.status !== "rejected") return;
+    setRecords((prev) =>
+      prev.map((r) =>
+        r.brand.id === selected.brand.id
+          ? {
+              ...r,
+              notes: reviewNote.trim() || r.notes,
+              brand: {
+                ...r.brand,
+                status: "pending",
+                marketplace_enabled: false,
+                procurement_enabled: false,
+              },
+            }
+          : r
+      )
+    );
+    setToast(`${selected.brand.name} reopened and moved back to pending review.`);
+    setValidationError(null);
+  }
+
   function applyDecision(status: "approved" | "rejected") {
     if (!selected) return;
 
-    if (selected.brand.status === status) {
-      setValidationError(`Application is already ${status}.`);
+    if (selected.brand.status !== "pending") {
+      setValidationError(
+        `Only pending applications can be ${status}. Reopen rejected applications first.`
+      );
       return;
     }
 
@@ -255,27 +279,50 @@ export default function AdminRegistrationsPage() {
         onClose={() => setSelectedId(null)}
         footer={
           selected ? (
-            <>
+            selected.brand.status === "pending" ? (
+              <>
+                <button
+                  type="button"
+                  className={s.dangerBtn}
+                  onClick={() => applyDecision("rejected")}
+                >
+                  Reject Application
+                </button>
+                <button
+                  type="button"
+                  className={s.primaryBtn}
+                  disabled={!selected.documents.every((d) => d.verified)}
+                  onClick={() => applyDecision("approved")}
+                >
+                  <DashboardIcon name="shield" /> Approve Brand
+                </button>
+              </>
+            ) : selected.brand.status === "rejected" ? (
+              <>
+                <button
+                  type="button"
+                  className={s.secondaryBtn}
+                  onClick={() => setSelectedId(null)}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  className={s.primaryBtn}
+                  onClick={reopenApplication}
+                >
+                  Reopen for Review
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
-                className={s.dangerBtn}
-                disabled={selected.brand.status === "rejected"}
-                onClick={() => applyDecision("rejected")}
+                className={s.secondaryBtn}
+                onClick={() => setSelectedId(null)}
               >
-                Reject Application
+                Close
               </button>
-              <button
-                type="button"
-                className={s.primaryBtn}
-                disabled={
-                  selected.brand.status === "approved" ||
-                  !selected.documents.every((d) => d.verified)
-                }
-                onClick={() => applyDecision("approved")}
-              >
-                <DashboardIcon name="shield" /> Approve Brand
-              </button>
-            </>
+            )
           ) : null
         }
       >
