@@ -48,3 +48,9 @@ Before creating or editing any screen in this repository, read `CONTRIBUTING.md`
 - **Follow `FRONTEND_DESIGN_GUIDE.md`:** Respect role permissions, typography, colors, spacing, and mobile breakpoints. Reuse `<DashboardIcon />` from `app/dashboard/dashboard-icons.tsx`.
 - **Next.js 16 build check:** Wrap components using `useSearchParams()` / `usePathname()` in `<Suspense>` when needed, and verify changes with `npm run lint` and `npm run build`.
 
+
+## Change log (required)
+
+- **After pulling:** read `changes/*.md` to see what teammates added or changed.
+- **Before every push:** add an entry at the top of your user's own file in `changes/` and commit it with the work. This applies to every push, including small fixes.
+- Find the file from `git config user.name` using the table in `changes/README.md`, which also gives the entry format. Never edit another member's file.

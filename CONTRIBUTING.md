@@ -44,3 +44,9 @@ This guide explains the shared dashboard architecture pushed in commit `d2f360d`
    npm run lint
    npm run build
    ```
+
+---
+
+## Change Log
+
+Every push includes an entry in your own file under [`changes/`](./changes/README.md). Read the other files after pulling to see what is new.
