@@ -1,0 +1,62 @@
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px 112px 34px;
+  align-items: end;
+  gap: 8px;
+}
+
+.lineNoCost {
+  grid-template-columns: minmax(0, 1fr) 76px 34px;
+}
+
+.line > * {
+  min-width: 0;
+  width: 100%;
+}
+
+.line button {
+  height: 43px;
+}
+
+.timeline {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.timeline li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #453e53;
+  text-transform: capitalize;
+}
+
+.timeline span {
+  color: #746d80;
+}
+
+.error {
+  padding: 10px 12px;
+  border: 1px solid #f5ccd4;
+  border-radius: 10px;
+  color: #c2243d;
+  background: #fff5f7;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.sectionTitle {
+  margin: 0;
+  color: #17142d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Buttons sit in a flex column in the drawer; keep their height. */
+.action {
+  flex-shrink: 0;
+}
