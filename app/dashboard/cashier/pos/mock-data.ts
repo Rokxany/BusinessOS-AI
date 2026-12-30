@@ -34,6 +34,8 @@ export type BillReturn = {
   refund: number;
 };
 
+export const cashierScope = { branch_id: "dha", cashier_id: "bilal" } satisfies Pick<Sale, "branch_id" | "cashier_id">;
+
 export type Register = {
   bill: Bill;
   held: { time: string; bill: Bill }[];
@@ -80,7 +82,7 @@ export function completeSale(register: Register, method: SalePaymentMethod, rece
   const stock = { ...register.stock };
   const brand_id = "demo-retail";
   const sale: Register["sales"][number] = {
-    id, brand_id, branch_id: "dha", cashier_id: "bilal",
+    id, brand_id, ...cashierScope,
     receipt_number: "POS-" + id.slice(0, 8).toUpperCase(),
     status: "completed", created_at: timestamp, completed_at: timestamp,
     subtotal, discount, tax, total, payment_method: method,

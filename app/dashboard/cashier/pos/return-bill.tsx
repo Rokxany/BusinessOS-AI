@@ -8,7 +8,11 @@ import {
 } from "./return-policy";
 import styles from "./pos.module.css";
 
-export function ReturnBill({ close }: { close: () => void }) {
+export function ReturnBill({ close, receiptNumber = "", closeLabel = "Back to POS" }: {
+  close: () => void;
+  receiptNumber?: string;
+  closeLabel?: string;
+}) {
   const input = useRef<HTMLInputElement>(null);
   const [bill, setBill] = useState<EligibleBill | null>(null);
   const [error, setError] = useState("");
@@ -52,7 +56,7 @@ export function ReturnBill({ close }: { close: () => void }) {
     </article>
     <div className={styles.actions}>
       <button onClick={() => window.print()}><DashboardIcon name="receipt" />Print return</button>
-      <button className={styles.primary} onClick={close}>Back to POS</button>
+      <button className={styles.primary} onClick={close}>{closeLabel}</button>
     </div>
   </Modal>;
 
@@ -61,6 +65,7 @@ export function ReturnBill({ close }: { close: () => void }) {
       <p>Ask for the original bill. Returns are accepted through the same date next month, or the last day of a shorter month.</p>
       <label>Receipt number
         <input ref={input} required autoComplete="off" autoCapitalize="characters" placeholder="POS-XXXXXXXX"
+          defaultValue={receiptNumber}
           onChange={() => setError("")} />
       </label>
       {error && <p role="alert">{error}</p>}

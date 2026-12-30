@@ -83,14 +83,22 @@ export function Payment({ total, submit, enabled, formRef }: {
   );
 }
 
-export function Receipt({ sale, close }: { sale: Register["sales"][number]; close: () => void }) {
+export function Receipt({ sale, close, closeLabel = "Back to POS", children, notice }: {
+  sale: Register["sales"][number];
+  close: () => void;
+  closeLabel?: string;
+  children?: ReactNode;
+  notice?: string;
+}) {
   const cashier = dashboardConfigs.cashier;
   return <>
     <article className={styles.receipt}>
       <h3>BusinessOS AI</h3>
       <p>{cashier.scope} · {cashier.user}</p>
       <p><strong>{sale.receipt_number}</strong> · {new Date(sale.created_at).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })}</p>
-      <p>Bring this bill for returns through <strong>{displayDate(returnDeadline(sale))}</strong>.</p>
+      {notice ? <p><strong>{notice}</strong></p> : (
+        <p>Bring this bill for returns through <strong>{displayDate(returnDeadline(sale))}</strong>.</p>
+      )}
       <div className={styles.receiptLines}>
         {sale.items.map(line => <div className={styles.row} key={line.id}>
           <span>{line.name}<small>{line.qty} × {money(line.unit_price)}</small></span>
@@ -105,9 +113,10 @@ export function Receipt({ sale, close }: { sale: Register["sales"][number]; clos
       {sale.payment_method === "cash" && <div className={styles.row}>Change <strong>{money(sale.change_amount)}</strong></div>}
       <p>Demo receipt · Thank you for shopping with us!</p>
     </article>
-    <div className={styles.actions}>
+    {children}
+    <footer className={styles.actions}>
       <button onClick={() => window.print()}><DashboardIcon name="receipt" />Print receipt <kbd>F9</kbd></button>
-      <button className={styles.primary} onClick={close}>Back to POS</button>
-    </div>
+      <button className={styles.primary} onClick={close}>{closeLabel}</button>
+    </footer>
   </>;
 }
